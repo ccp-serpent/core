@@ -161,7 +161,7 @@ TEST_F(CcpTempFileUtilityTest, CcpGetAbsolutePathResolvesToNewFile)
 	}
 }
 
-TEST_F(CcpTempFileUtilityTest, CanOpenFile)
+TEST_F(CcpTempFileUtilityTest, CcpOpenFileCanOpenFile)
 {
 	std::ofstream tempFile(tempFilePath);
 
@@ -179,14 +179,13 @@ TEST_F(CcpTempFileUtilityTest, CanOpenFile)
 	ASSERT_FALSE(close(fd2));
 }
 
-TEST_F(CcpTempFileUtilityTest, CanOpenFile_Failure)
+TEST_F(CcpTempFileUtilityTest, CcpOpenFileWithNonExistentFile)
 {
 	const auto fd = CcpOpenFile(tempFilePath.wstring().c_str(), CCP_OM_READONLY, CCP_SM_READSHARING);
 
 	ASSERT_LE(fd, 0);
 }
 
-TEST_F(CcpTempFileUtilityTest, CanOpenFileForWriting)
 TEST_F(CcpTempFileUtilityTest, CcpOpenFileWithReadWriteSharing)
 {
 	std::ofstream(tempFilePath).close();
@@ -252,6 +251,8 @@ TEST_F(CcpTempFileUtilityTest, CcpOpenFileWithNoSharing)
 
 	ASSERT_FALSE(close(fd1));
 }
+
+TEST_F(CcpTempFileUtilityTest, CcpOpenFileCanCreateFileForWriting)
 {
 	const auto fd = CcpOpenFile(tempFilePath.wstring().c_str(), CCP_OM_READWRITE, CCP_SM_READSHARING);
 
@@ -261,7 +262,7 @@ TEST_F(CcpTempFileUtilityTest, CcpOpenFileWithNoSharing)
 	ASSERT_FALSE(close(fd));
 }
 
-TEST_F(CcpTempFileUtilityTest, CanCreateFile)
+TEST_F(CcpTempFileUtilityTest, CcpCreateFileCanCreateFile)
 {
 	const auto fd = CcpCreateFile(tempFilePath.wstring().c_str(), CCP_SM_NOSHARING);
 
@@ -271,7 +272,7 @@ TEST_F(CcpTempFileUtilityTest, CanCreateFile)
 	ASSERT_FALSE(close(fd));
 }
 
-TEST_F(CcpTempFileUtilityTest, CanCreateFile_Failure)
+TEST_F(CcpTempFileUtilityTest, CcpCreateFileWithExclusiveLock)
 {
 	const auto fd = CcpCreateFile(tempFilePath.wstring().c_str(), CCP_SM_NOSHARING);
 
@@ -283,7 +284,7 @@ TEST_F(CcpTempFileUtilityTest, CanCreateFile_Failure)
 	ASSERT_FALSE(close(fd));
 }
 
-TEST_F(CcpTempFileUtilityTest, FileCreationDoesNotTruncateWithoutLock)
+TEST_F(CcpTempFileUtilityTest, CcpCreateFileDoesNotTruncateWithoutLock)
 {
 	const auto fd = CcpCreateFile(tempFilePath.wstring().c_str(), CCP_SM_NOSHARING);
 	ASSERT_GT(fd, 0);
@@ -307,7 +308,7 @@ TEST_F(CcpTempFileUtilityTest, FileCreationDoesNotTruncateWithoutLock)
 	ASSERT_FALSE(close(fd));
 }
 
-TEST(CcpFileUtils, CanGetExecutablePath)
+TEST(CcpFileUtils, CcpExecutablePathCanGetExecutablePath)
 {
 	auto path = CcpExecutablePath();
 	ASSERT_FALSE(path.empty());
