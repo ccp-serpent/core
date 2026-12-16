@@ -187,6 +187,71 @@ TEST_F(CcpTempFileUtilityTest, CanOpenFile_Failure)
 }
 
 TEST_F(CcpTempFileUtilityTest, CanOpenFileForWriting)
+TEST_F(CcpTempFileUtilityTest, CcpOpenFileWithReadWriteSharing)
+{
+	std::ofstream(tempFilePath).close();
+
+	const auto fd1 = CcpOpenFile(tempFilePath.wstring().c_str(), CCP_OM_READONLY, CCP_SM_RWSHARING);
+	ASSERT_GT(fd1, 0);
+
+	const auto fd2 = CcpOpenFile(tempFilePath.wstring().c_str(), CCP_OM_READONLY, CCP_SM_RWSHARING);
+	ASSERT_GT(fd2, 0);
+
+	const auto fd3 = CcpOpenFile(tempFilePath.wstring().c_str(), CCP_OM_READWRITE, CCP_SM_RWSHARING);
+	ASSERT_GT(fd3, 0);
+
+	ASSERT_EQ(CcpOpenFile(tempFilePath.wstring().c_str(), CCP_OM_READWRITE, CCP_SM_READSHARING), -1);
+	ASSERT_EQ(CcpOpenFile(tempFilePath.wstring().c_str(), CCP_OM_READWRITE, CCP_SM_NOSHARING), -1);
+
+	ASSERT_EQ(CcpOpenFile(tempFilePath.wstring().c_str(), CCP_OM_READONLY, CCP_SM_READSHARING), -1);
+	ASSERT_EQ(CcpOpenFile(tempFilePath.wstring().c_str(), CCP_OM_READONLY, CCP_SM_NOSHARING), -1);
+
+	ASSERT_FALSE(close(fd1));
+	ASSERT_FALSE(close(fd2));
+	ASSERT_FALSE(close(fd3));
+}
+
+TEST_F(CcpTempFileUtilityTest, CcpOpenFileWithReadSharing)
+{
+	std::ofstream(tempFilePath).close();
+
+	const auto fd1 = CcpOpenFile(tempFilePath.wstring().c_str(), CCP_OM_READONLY, CCP_SM_READSHARING);
+	ASSERT_GT(fd1, 0);
+
+	const auto fd2 = CcpOpenFile(tempFilePath.wstring().c_str(), CCP_OM_READONLY, CCP_SM_RWSHARING);
+	ASSERT_GT(fd2, 0);
+
+	const auto fd3 = CcpOpenFile(tempFilePath.wstring().c_str(), CCP_OM_READONLY, CCP_SM_READSHARING);
+	ASSERT_GT(fd3, 0);
+
+	ASSERT_EQ(CcpOpenFile(tempFilePath.wstring().c_str(), CCP_OM_READWRITE, CCP_SM_RWSHARING), -1);
+	ASSERT_EQ(CcpOpenFile(tempFilePath.wstring().c_str(), CCP_OM_READWRITE, CCP_SM_READSHARING), -1);
+	ASSERT_EQ(CcpOpenFile(tempFilePath.wstring().c_str(), CCP_OM_READWRITE, CCP_SM_NOSHARING), -1);
+
+	ASSERT_EQ(CcpOpenFile(tempFilePath.wstring().c_str(), CCP_OM_READONLY, CCP_SM_NOSHARING), -1);
+
+	ASSERT_FALSE(close(fd1));
+	ASSERT_FALSE(close(fd2));
+	ASSERT_FALSE(close(fd3));
+}
+
+TEST_F(CcpTempFileUtilityTest, CcpOpenFileWithNoSharing)
+{
+	std::ofstream(tempFilePath).close();
+
+	const auto fd1 = CcpOpenFile(tempFilePath.wstring().c_str(), CCP_OM_READONLY, CCP_SM_NOSHARING);
+	ASSERT_GT(fd1, 0);
+
+	ASSERT_EQ(CcpOpenFile(tempFilePath.wstring().c_str(), CCP_OM_READWRITE, CCP_SM_RWSHARING), -1);
+	ASSERT_EQ(CcpOpenFile(tempFilePath.wstring().c_str(), CCP_OM_READWRITE, CCP_SM_READSHARING), -1);
+	ASSERT_EQ(CcpOpenFile(tempFilePath.wstring().c_str(), CCP_OM_READWRITE, CCP_SM_NOSHARING), -1);
+
+	ASSERT_EQ(CcpOpenFile(tempFilePath.wstring().c_str(), CCP_OM_READONLY, CCP_SM_RWSHARING), -1);
+	ASSERT_EQ(CcpOpenFile(tempFilePath.wstring().c_str(), CCP_OM_READONLY, CCP_SM_READSHARING), -1);
+	ASSERT_EQ(CcpOpenFile(tempFilePath.wstring().c_str(), CCP_OM_READONLY, CCP_SM_NOSHARING), -1);
+
+	ASSERT_FALSE(close(fd1));
+}
 {
 	const auto fd = CcpOpenFile(tempFilePath.wstring().c_str(), CCP_OM_READWRITE, CCP_SM_READSHARING);
 
