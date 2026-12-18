@@ -100,11 +100,6 @@ int ConvertShareMode(const CcpShareMode shareMode)
 #else
 inline int AcquireLock(const int fd, const CcpShareMode mode)
 {
-	if (mode == CCP_SM_RWSHARING)
-	{
-		return fd;
-	}
-
 	const auto flag = mode == CCP_SM_NOSHARING ? LOCK_EX | LOCK_NB : LOCK_SH | LOCK_NB;
 	if (flock(fd, flag) != 0)
 	{
