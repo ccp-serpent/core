@@ -98,16 +98,10 @@ int ConvertShareMode(const CcpShareMode shareMode)
 	return flags;
 }
 #else
-inline int AcquireLock(const int fd, const CcpShareMode mode)
+inline bool AcquireLock(const int fd, const CcpShareMode mode)
 {
 	const auto flag = mode == CCP_SM_NOSHARING ? LOCK_EX | LOCK_NB : LOCK_SH | LOCK_NB;
-	if (flock(fd, flag) != 0)
-	{
-		close(fd);
-		return -1;
-	}
-
-	return fd;
+	return flock(fd, flag) == 0;
 }
 #endif
 
@@ -133,8 +127,9 @@ int CcpOpenFile(const wchar_t* filename, CcpOpenMode mode, CcpShareMode shareMod
 		return -1;
 	}
 #if __linux__
-	if (AcquireLock(fd, shareMode) == -1)
+	if (!AcquireLock(fd, shareMode))
 	{
+		close(fd);
 		return -1;
 	};
 #endif
@@ -172,8 +167,9 @@ int CcpCreateFile(const wchar_t* filename, CcpShareMode shareMode)
 		return -1;
 	}
 #if __linux__
-	if (AcquireLock(fd, shareMode) == -1)
+	if (!AcquireLock(fd, shareMode))
 	{
+		close(fd);
 		return -1;
 	}
 
