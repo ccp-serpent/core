@@ -31,11 +31,11 @@ int ConvertOpenMode(const CcpOpenMode mode)
 	switch( mode )
 	{
 	case CCP_OM_READONLY:
-		flags = O_RDONLY;
+		flags = O_RDONLY | O_NONBLOCK;
 		break;
 
 	case CCP_OM_READWRITE:
-		flags = O_CREAT | O_RDWR;
+		flags = O_CREAT | O_RDWR | O_NONBLOCK;
 		break;
 	}
 #elif _WIN32
@@ -105,7 +105,7 @@ inline int AcquireLock(const int fd, const CcpShareMode mode)
 		return fd;
 	}
 
-	const auto flag = mode == CCP_SM_NOSHARING ? LOCK_EX | LOCK_NB : LOCK_SH;
+	const auto flag = mode == CCP_SM_NOSHARING ? LOCK_EX | LOCK_NB : LOCK_SH | LOCK_NB;
 	if (flock(fd, flag) != 0)
 	{
 		close(fd);
@@ -128,7 +128,6 @@ int CcpOpenFile(const wchar_t* filename, CcpOpenMode mode, CcpShareMode shareMod
 
 #if _POSIX_VERSION
 	constexpr auto permissionFlags = S_IRUSR | S_IWUSR;
-	openFlags |= O_NONBLOCK;
 #if __APPLE__
 	fd = open( CW2A( filename ), openFlags | shareFlags, permissionFlags);
 #else
